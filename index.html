@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1033">
+<title>Quiz Me ♥</title>
+<style>
+:root{--bg1:#1b1033;--bg2:#3b1a5a;--card:#ffffff14;--line:#ffffff26;--txt:#f6f1ff;--mut:#b9aedb;--pink:#ff5fa2;--blue:#5fb4ff;--ok:#3ddc97;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));font-size:16px;line-height:1.4}
+#app{max-width:480px;margin:0 auto}
+h1{font-size:28px;margin:8px 0 2px;letter-spacing:-.5px}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.6px}
+input{width:100%;font:inherit;font-size:16px;color:var(--txt);background:#00000040;border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}
+input:focus{border-color:var(--pink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 16px;min-height:48px;color:#fff;background:linear-gradient(135deg,var(--pink),#a56bff);width:100%;cursor:pointer}
+button.sec{background:#ffffff1c;border:1px solid var(--line)}
+button.small{width:auto;min-height:34px;padding:5px 12px;font-size:14px}
+button:disabled{opacity:.4}
+.stack>*+*{margin-top:10px}
+.qbox{background:#0000002e;border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px}
+.qbox.dup{border-color:var(--bad)}
+.qbox .n{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);gap:8px}
+.qbox .n .btns{display:flex;gap:6px}
+.opt-in{display:flex;gap:8px;align-items:center;margin-top:8px}
+.rad{flex:0 0 34px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#ffffff14;border:2px solid var(--line);font-size:16px}
+.rad{color:transparent}.rad.on{background:var(--ok);border-color:var(--ok);color:#06281a}
+.seg{display:flex;background:#00000040;border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:40px;padding:6px 8px;font-size:14px;background:transparent;border-radius:10px}
+.seg button.on{background:linear-gradient(135deg,var(--pink),#a56bff)}
+.seg.mini button{min-height:30px;padding:3px 10px;font-size:13px}
+.flag{font-size:12px;color:var(--mut);margin-top:8px}.flag.bad{color:var(--bad);font-weight:600}.flag.ok{color:var(--ok)}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#ffffff1c;border:1px solid var(--line);color:var(--mut)}
+.score{display:flex;gap:10px;margin:0 0 6px}
+.pl{flex:1;text-align:center;border-radius:16px;padding:12px 6px;background:#ffffff10;border:1px solid var(--line)}
+.pl.lead{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.pl .nm{font-size:13px;color:var(--mut)}.pl .pt{font-size:38px;font-weight:800;line-height:1.1}
+.pl:first-child .pt{color:var(--pink)}.pl:last-child .pt{color:var(--blue)}
+.center{text-align:center}
+.prog{height:6px;background:#ffffff1c;border-radius:9px;overflow:hidden;margin:0 0 14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width .3s}
+.qtext{font-size:22px;font-weight:700;margin:8px 0 14px}
+.opt{display:block;text-align:left;margin:0 0 10px;background:#ffffff14;border:1px solid var(--line);font-weight:500}
+.opt.ok{background:#3ddc9733;border-color:var(--ok)}.opt.bad{background:#ff6b6b33;border-color:var(--bad)}.opt.dim{opacity:.45}
+.msg{border-radius:14px;padding:10px 12px;margin:4px 0 12px;font-weight:600}
+.msg.ok{background:#3ddc9722;color:var(--ok)}.msg.bad{background:#ff6b6b22;color:var(--bad)}
+.big{font-size:54px;font-weight:800;text-align:center;margin:4px 0;line-height:1.1}
+.hist{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.linkbox{font-size:12px;word-break:break-all;color:var(--mut);max-height:64px;overflow:hidden;background:#0000003a;border-radius:10px;padding:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:30px;font-size:14px;z-index:9}
+.top{display:flex;justify-content:space-between;align-items:center}
+.notice{background:#ffb84d22;border:1px solid #ffb84d;color:#ffd9a0;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.starter button{margin-top:6px;text-align:left;font-weight:500;font-size:14px;min-height:40px;padding:8px 12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="bank.js"></script>
+<script>
+"use strict";
+const BANK = window.QUIZ_BANK, NQ = 10;
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => b.toString(36).padStart(2,'0')).join('').slice(0,8);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64u = bytes => { let s=''; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+const pack = o => b64u(enc.encode(JSON.stringify(o)));
+const unpack = s => JSON.parse(dec.decode(unb64u(s)));
+// The correct-answer index is XOR-masked with the quiz id, so the player's page never holds it in readable form
+// until they answer. (Obfuscation, not security - fine for a couples' game.)
+const mask = (text, id) => { const k = enc.encode(id), t = enc.encode(text); return b64u(t.map((b,i)=>b^k[i%k.length])); };
+const unmask = (m, id) => { const k = enc.encode(id), t = unb64u(m); return dec.decode(t.map((b,i)=>b^k[i%k.length])); };
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim();
+const hash = s => { let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return h.toString(36); };
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+const outOf = (s,t) => `${s} out of ${t}`;
+const TAGNAME = {f:'😜 playful', r:'💕 romantic'};
+
+/* ---------- state: localStorage on each phone ---------- */
+const LS = 'quizme.v2';
+let S = Object.assign({ me:'Jacob', other:'Pami', ledger:[], used:[], draft:null }, (()=>{ try{ return JSON.parse(localStorage.getItem(LS))||{}; }catch{ return {}; } })());
+const persist = () => localStorage.setItem(LS, JSON.stringify(S));
+// ledger entry: {id, by:<quiz maker>, to:<player>, s:<score>, t:<total>, d:<time>}
+function merge(ledger, used){
+  const have = new Set(S.ledger.map(e=>e.id));
+  (ledger||[]).forEach(e => { if(e && e.id && !have.has(e.id)){ S.ledger.push({id:String(e.id),by:String(e.by),to:String(e.to),s:+e.s,t:+e.t,d:+e.d||0}); have.add(e.id); }});
+  const u = new Set(S.used); (used||[]).forEach(k=>u.add(String(k))); S.used = [...u];
+  persist();
+}
+function totals(){ const r = {[S.me]:{pts:0,of:0,rounds:0},[S.other]:{pts:0,of:0,rounds:0}};
+  S.ledger.forEach(e => { const x = (r[e.to] = r[e.to]||{pts:0,of:0,rounds:0}); x.pts+=e.s; x.of+=e.t; x.rounds++; }); return r; }
+function scoreboard(){
+  const T = totals(), a=S.me, b=S.other, ta=T[a], tb=T[b], lead = ta.pts>tb.pts?a:tb.pts>ta.pts?b:null;
+  const pl = (n,t)=>`<div class="pl ${lead===n?'lead':''}"><div class="nm">${esc(n)}</div><div class="pt" data-pts="${esc(n)}">${t.pts}</div><div class="nm">${t.of?`out of ${t.of} · `:''}${t.rounds} round${t.rounds===1?'':'s'}</div></div>`;
+  const rows = S.ledger.slice().sort((x,y)=>x.d-y.d).map((e,i)=>`<div class="hist"><span>Round ${i+1}: ${esc(e.to)} on ${esc(e.by)}'s quiz</span><b>${outOf(e.s,e.t)}</b></div>`).reverse().join('');
+  return `<div class="card"><div class="score">${pl(a,ta)}${pl(b,tb)}</div>
+    <div class="center sub" style="margin:6px 0 0" id="leadline">${lead?`${esc(lead)} is winning by ${Math.abs(ta.pts-tb.pts)} 🏆`:(S.ledger.length?'All square 🤝':'No rounds yet – make the first quiz!')}</div>
+    ${rows?`<div style="margin-top:10px" id="hist">${rows}</div>`:''}</div>`; }
+
+/* ---------- question keys (used-history) ---------- */
+const bkey = i => 'b'+i.toString(36);
+const mkey = t => 'm'+hash(norm(t));
+const keyOf = q => q.b!=null ? bkey(q.b) : mkey(q.t);
+const freshIdx = () => { const u=new Set(S.used); return BANK.map((_,i)=>i).filter(i=>!u.has(bkey(i))); };
+const fill = s => s.replace(/\{me\}/g,S.me).replace(/\{you\}/g,S.other);
+
+/* ---------- views ---------- */
+let V = {};
+const blankQs = () => Array.from({length:NQ},()=>({t:'',n:4,o:['','','',''],c:-1,b:null,g:null}));
+const saveDraft = () => { S.draft={qs:V.qs,mix:V.mix}; persist(); };
+const newQuiz = () => { const same = location.hash==='#/create'; V={}; location.hash='#/create'; if(same) route(); };
+
+function names(){ return `<div class="card"><div class="row"><div><label>You are</label><input id="me" value="${esc(S.me)}" maxlength="20"></div><div><label>Partner</label><input id="other" value="${esc(S.other)}" maxlength="20"></div></div></div>`; }
+function bindNames(){ ['me','other'].forEach(k=>{ const el=document.getElementById(k); el.oninput=()=>{ S[k]=el.value.trim()||(k==='me'?'Jacob':'Pami'); persist(); }; el.onchange=home; }); }
+
+function home(){
+  const left = freshIdx().length;
+  $app.innerHTML = `<h1>Quiz Me ♥</h1><p class="sub">10 questions each. Quiz each other, keep the score.</p>
+  ${scoreboard()}${names()}
+  <div class="stack"><button id="mk">✏️ Make a quiz for ${esc(S.other)}</button>
+  <button class="sec" id="jn">🔑 Paste a link or code</button></div>
+  <p class="sub center" style="margin-top:16px;font-size:13px">${left} of ${BANK.length} bank questions still fresh. No account – quizzes travel inside the link.</p>`;
+  bindNames();
+  document.getElementById('mk').onclick = newQuiz;
+  document.getElementById('jn').onclick = () => { const v = prompt('Paste the link or code you were sent:'); if(!v) return;
+    const m = v.match(/#?([qr])=([A-Za-z0-9_-]+)/); location.hash = '#' + (m ? m[1]+'='+m[2] : 'q='+v.trim()); };
+}
+
+/* --- create --- */
+function problems(){
+  const seen = new Set();
+  return V.qs.map(q => { const p=[]; let dup=false;
+    if(!q.t.trim()) p.push('Write the question');
+    else { const k=keyOf(q);
+      if(S.used.includes(k)){ p.push('Already used in an earlier quiz – change it'); dup=true; }
+      else if(seen.has(k)){ p.push('Same as another question in this quiz'); dup=true; }
+      seen.add(k); }
+    const os = q.o.slice(0,q.n).map(x=>norm(x));
+    if(os.some(x=>!x)) p.push('Fill in all '+q.n+' options');
+    else if(new Set(os).size<q.n) p.push('Two options are the same');
+    if(q.c<0 || q.c>=q.n) p.push('Tap ✓ next to the correct answer');
+    return {p,dup}; });
+}
+function refresh(){
+  const pr = problems(); let ready = 0;
+  pr.forEach((x,i)=>{ const f=document.getElementById('fl'+i); if(!f) return; if(!x.p.length) ready++;
+    f.className='flag '+(x.dup?'bad':(x.p.length?'':'ok')); f.textContent = x.p.length ? x.p.join(' · ') : '✓ Ready';
+    document.getElementById('qb'+i).classList.toggle('dup',x.dup); });
+  const go = document.getElementById('go'); go.disabled = ready<NQ;
+  go.textContent = ready<NQ ? `${ready} of ${NQ} ready` : 'Make share link →';
+  const left = freshIdx().length; document.getElementById('left').textContent = `${left} of ${BANK.length} bank questions still fresh`;
+}
+function generate(){
+  const fresh = freshIdx(), msg = document.getElementById('gmsg');
+  V.seen = V.seen || new Set();
+  if(!fresh.length){ V.notice = `The question bank is used up – all ${BANK.length} questions have already been used in earlier quizzes. I won't repeat any. Write your own questions below.`; return draw(); }
+  const cur = new Set(V.qs.filter(q=>q.b!=null).map(q=>q.b));
+  let pool = fresh.filter(i=>!V.seen.has(i) && !cur.has(i));
+  if(pool.length<NQ){ V.seen = new Set(); pool = fresh.filter(i=>!cur.has(i)); if(pool.length<NQ) pool = fresh; }
+  const fun = shuffle(pool.filter(i=>BANK[i].g==='f')), rom = shuffle(pool.filter(i=>BANK[i].g==='r'));
+  let wf = {playful:7,balanced:5,romantic:3}[V.mix||'balanced']; let wr = NQ-wf;
+  if(fun.length<wf){ wf=fun.length; wr=NQ-wf; } if(rom.length<wr){ wr=rom.length; wf=Math.min(fun.length,NQ-wr); }
+  let pick = shuffle([...fun.slice(0,wf), ...rom.slice(0,wr)]);
+  const mixShort = (V.mix==='playful'?7:V.mix==='romantic'?3:5)!==fun.slice(0,wf).length;
+  const qs = blankQs();
+  pick.forEach((bi,k)=>{ const b=BANK[bi], o = shuffle(b.o.map(fill)); qs[k] = {t:fill(b.t), n:o.length, o:[...o,'','',''].slice(0,4), c:-1, b:bi, g:b.g}; V.seen.add(bi); });
+  V.qs = qs; V.generated = true;
+  V.notice = pick.length<NQ ? `Only ${pick.length} fresh bank question${pick.length===1?'':'s'} left – the bank is nearly used up and I won't repeat any. Write the other ${NQ-pick.length} yourself.` : (mixShort ? 'Not enough fresh questions of one type left, so the mix leans the other way.' : null);
+  saveDraft(); draw(); window.scrollTo(0,0);
+}
+function create(){
+  if(!V.qs){ V.qs = S.draft&&S.draft.qs&&S.draft.qs.length===NQ ? S.draft.qs : blankQs(); V.mix = (S.draft&&S.draft.mix)||'balanced'; }
+  V.mix = V.mix||'balanced'; draw();
+}
+function draw(){
+  const y = window.scrollY, starter = V.starter;
+  $app.innerHTML = `<div class="top"><h1>New quiz</h1><button class="small sec" id="bk">✕</button></div>
+  <p class="sub">From ${esc(S.me)} to ${esc(S.other)} · ${NQ} questions · 3 or 4 options each</p>
+  <div class="card"><label style="margin-top:0">Auto-generate (from the bank)</label>
+    <div class="seg" id="mix">${['playful','balanced','romantic'].map(m=>`<button data-mix="${m}" class="${V.mix===m?'on':''}">${{playful:'😜 Playful',balanced:'⚖️ Balanced',romantic:'💕 Romantic'}[m]}</button>`).join('')}</div>
+    <div style="margin-top:10px"><button id="gen">🎲 ${V.generated?'Regenerate – fresh 10':'Generate quiz'}</button></div>
+    <div class="flag" id="left"></div>
+    <div class="flag">Generated questions are about <b>you</b>. Tap ✓ on <b>your own true answer</b> for each – the bank never guesses facts.</div>
+    ${V.notice?`<div class="notice" id="notice">${esc(V.notice)}</div>`:''}</div>
+  ${V.qs.map((x,i)=>`<div class="qbox" id="qb${i}"><div class="n"><span>Question ${i+1} ${x.g?`<span class="chip">${TAGNAME[x.g]}</span>`:''}</span>
+      <span class="btns"><button class="small sec" data-st="${i}">💡 Ideas</button></span></div>
+    ${starter===i?`<div class="starter">${(V.starterList||[]).map(bi=>`<button class="sec" data-pick="${bi}">${esc(fill(BANK[bi].t))}</button>`).join('')||'<div class="flag">No fresh ideas left.</div>'}</div>`:''}
+    <label>Question</label><input data-t="${i}" value="${esc(x.t)}" placeholder="Write a question about you / us" maxlength="140">
+    <label>Options <span class="seg mini" style="display:inline-flex;margin-left:6px">${[3,4].map(n=>`<button data-n="${i}:${n}" class="${x.n===n?'on':''}">${n}</button>`).join('')}</span></label>
+    ${[0,1,2,3].slice(0,x.n).map(j=>`<div class="opt-in"><button class="rad ${x.c===j?'on':''}" data-c="${i}:${j}" aria-label="correct answer ${j+1}">✓</button><input data-o="${i}:${j}" value="${esc(x.o[j])}" placeholder="Option ${j+1}" maxlength="60"></div>`).join('')}
+    <div class="flag" id="fl${i}"></div></div>`).join('')}
+  <div class="stack"><button id="go">Make share link →</button></div>`;
+  document.getElementById('bk').onclick=()=>{ saveDraft(); location.hash=''; };
+  $app.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{ V.mix=b.dataset.mix; saveDraft(); draw(); });
+  document.getElementById('gen').onclick=generate;
+  $app.querySelectorAll('[data-t]').forEach(el=>el.oninput=()=>{ const q=V.qs[+el.dataset.t]; q.t=el.value; q.b=null; q.g=null; saveDraft(); refresh(); });
+  $app.querySelectorAll('[data-o]').forEach(el=>el.oninput=()=>{ const [i,j]=el.dataset.o.split(':').map(Number); V.qs[i].o[j]=el.value; saveDraft(); refresh(); });
+  $app.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{ const [i,j]=el.dataset.c.split(':').map(Number); V.qs[i].c=j; saveDraft(); draw(); window.scrollTo(0,y); });
+  $app.querySelectorAll('[data-n]').forEach(el=>el.onclick=()=>{ const [i,n]=el.dataset.n.split(':').map(Number); const q=V.qs[i]; q.n=n; if(q.c>=n) q.c=-1; saveDraft(); draw(); window.scrollTo(0,y); });
+  $app.querySelectorAll('[data-st]').forEach(el=>el.onclick=()=>{ const i=+el.dataset.st;
+    if(V.starter===i){ V.starter=null; } else { const cur=new Set(V.qs.map(q=>q.b)); V.starter=i; V.starterList=shuffle(freshIdx().filter(b=>!cur.has(b))).slice(0,4); }
+    draw(); window.scrollTo(0,y); });
+  $app.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{ const bi=+el.dataset.pick, b=BANK[bi], o=b.o.map(fill), i=V.starter;
+    V.qs[i] = {t:fill(b.t), n:o.length, o:[...o,'','',''].slice(0,4), c:-1, b:bi, g:b.g}; V.starter=null; saveDraft(); draw(); window.scrollTo(0,y); });
+  document.getElementById('go').onclick=()=>{
+    if(problems().some(x=>x.p.length)) return;
+    const id = rid(), keys = V.qs.map(keyOf);
+    const q = V.qs.map(x=>({t:x.t.trim(), o:x.o.slice(0,x.n).map(s=>s.trim()), c:mask(String(x.c),id), g:x.g||undefined}));
+    S.used = [...new Set([...S.used, ...keys])]; S.draft=null; persist();      // commit to the shared no-repeat history
+    V.share = pack({id, by:S.me, to:S.other, u:S.used, l:S.ledger, q});
+    V.qs = null; location.hash='#/share';
+  };
+  refresh();
+}
+const linkFor = (kind, code) => location.href.split('#')[0] + '#'+kind+'=' + code;
+async function share(url, text){
+  if(navigator.share){ try{ await navigator.share({title:'Quiz Me ♥', text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(url); toast('Link copied'); }catch{ prompt('Copy this link:', url); }
+}
+function shareView(){
+  if(!V.share){ location.hash=''; return; }
+  const url = linkFor('q', V.share);
+  $app.innerHTML = `<h1>Ready! 🎉</h1><p class="sub">Send this link to ${esc(S.other)}. They see the questions only – answers stay hidden.</p>
+  <div class="card"><div class="linkbox" id="lk">${esc(url)}</div></div>
+  <div class="stack"><button id="sh">📤 Send to ${esc(S.other)}</button><button class="sec" id="cp">Copy link</button><button class="sec" id="hm">Back to scoreboard</button></div>
+  <p class="sub center" style="margin-top:16px;font-size:13px">When ${esc(S.other)} finishes they send a score link back. Open it to update your scoreboard.</p>`;
+  document.getElementById('sh').onclick=()=>share(url, `${S.me} made you a quiz! 💘`);
+  document.getElementById('cp').onclick=async()=>{ try{await navigator.clipboard.writeText(url);toast('Link copied');}catch{prompt('Copy this link:',url);} };
+  document.getElementById('hm').onclick=()=>location.hash='';
+}
+
+/* --- play a received quiz --- */
+function play(code){
+  let Q; try{ Q = unpack(code); }catch{ return bad('That quiz link looks broken.'); }
+  if(!Q.id||!Array.isArray(Q.q)||!Q.q.length) return bad('That quiz link looks broken.');
+  if(!V.play || V.play.id!==Q.id){
+    merge(Q.l, Q.u);
+    S.me = Q.to; S.other = Q.by; persist();
+    V = { play:{ id:Q.id, i:0, score:0, pick:null, started:false, done:false } };
+  }
+  const P = V.play, n = Q.q.length, already = S.ledger.find(e=>e.id===Q.id);
+  if(!P.started && already && !P.replay){
+    $app.innerHTML = `<h1>Already played</h1><p class="sub">You got ${outOf(already.s,already.t)} on this one.</p>${scoreboard()}
+      <div class="stack"><button id="rp" class="sec">Play again anyway (won't count)</button><button id="hm">Scoreboard</button></div>`;
+    document.getElementById('rp').onclick=()=>{P.replay=true;play(code);};
+    document.getElementById('hm').onclick=()=>location.hash='';
+    return;
+  }
+  if(P.done) return finish(Q);
+  if(!P.started){
+    $app.innerHTML = `<h1>${esc(Q.by)} quizzed you! 💘</h1><p class="sub">${n} questions about ${esc(Q.by)} and you two. Pick the answer ${esc(Q.by)} chose.</p>${scoreboard()}<button id="st">Start</button>`;
+    document.getElementById('st').onclick=()=>{P.started=true;play(code);};
+    return;
+  }
+  const q = Q.q[P.i], correct = +unmask(q.c, Q.id) ;
+  let html = `<div class="prog"><i style="width:${Math.round((P.i+(P.pick!==null?1:0))/n*100)}%"></i></div>
+    <div class="top"><span class="sub" style="margin:0">Question ${P.i+1} of ${n} ${q.g?`<span class="chip">${TAGNAME[q.g]||''}</span>`:''}</span><span class="sub" style="margin:0">Score ${P.score}</span></div>
+    <div class="qtext" id="qt">${esc(q.t)}</div>`;
+  if(P.pick===null){
+    html += q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('');
+    $app.innerHTML = html;
+    $app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j; P.pick=j; if(j===correct) P.score++; play(code); });
+  } else {
+    const ok = P.pick===correct;
+    html += q.o.map((o,j)=>`<div class="opt ${j===correct?'ok':(j===P.pick?'bad':'dim')}" style="padding:14px 16px;border-radius:14px">${j===correct?'✅ ':(j===P.pick?'❌ ':'')}${esc(o)}</div>`).join('');
+    html += `<div class="msg ${ok?'ok':'bad'}" id="rv">${ok?'Correct!':`Not quite – ${esc(Q.by)} chose “${esc(q.o[correct])}”`}</div>
+      <button id="nx">${P.i+1<n?'Next question →':'See my score →'}</button>`;
+    $app.innerHTML = html;
+    document.getElementById('nx').onclick=()=>{ P.pick=null; P.i++;
+      if(P.i>=n){ P.done=true; if(!already) merge([{id:Q.id,by:Q.by,to:Q.to,s:P.score,t:n,d:Date.now()}], []); }
+      play(code); };
+  }
+}
+function finish(Q){
+  const P=V.play, n=Q.q.length, emoji = P.score===n?'🏆':P.score>=n/2?'🎉':'😅';
+  const url = linkFor('r', pack({id:Q.id, by:Q.by, to:Q.to, s:P.score, t:n, u:S.used, l:S.ledger}));
+  $app.innerHTML = `<h1 class="center">${emoji} Round done</h1><div class="big" id="final">${outOf(P.score,n)}</div>
+  <p class="sub center">on ${esc(Q.by)}'s quiz</p>${scoreboard()}
+  <div class="stack"><button id="sh">📤 Send score to ${esc(Q.by)}</button><button class="sec" id="mk">✏️ My turn – make a quiz for ${esc(Q.by)}</button><button class="sec" id="hm">Scoreboard</button></div>
+  <div class="card" style="margin-top:14px"><div class="sub" style="margin:0 0 6px;font-size:13px">Score link for ${esc(Q.by)}:</div><div class="linkbox" id="rl">${esc(url)}</div></div>`;
+  document.getElementById('sh').onclick=()=>share(url, `${S.me} got ${outOf(P.score,n)} on your quiz! 😎`);
+  document.getElementById('mk').onclick=newQuiz;
+  document.getElementById('hm').onclick=()=>location.hash='';
+}
+/* --- result link opened by the quiz maker --- */
+function result(code){
+  let R; try{ R = unpack(code); }catch{ return bad('That score link looks broken.'); }
+  const fresh = !S.ledger.find(e=>e.id===R.id);
+  S.me = R.by; S.other = R.to; persist();
+  merge(R.l, R.u); merge([{id:R.id,by:R.by,to:R.to,s:R.s,t:R.t,d:Date.now()}], []);
+  $app.innerHTML = `<h1 class="center">${esc(R.to)} got</h1><div class="big" id="final">${outOf(R.s,R.t)}</div><p class="sub center">on your quiz${fresh?'':' (already counted)'}</p>
+  ${scoreboard()}<div class="stack"><button id="mk">✏️ Your turn – make a quiz for ${esc(R.to)}</button><button class="sec" id="hm">Scoreboard</button></div>`;
+  document.getElementById('mk').onclick=newQuiz;
+  document.getElementById('hm').onclick=()=>location.hash='';
+}
+function bad(msg){ $app.innerHTML=`<h1>Oops</h1><p class="sub">${esc(msg)}</p><button id="hm">Home</button>`; document.getElementById('hm').onclick=()=>location.hash=''; }
+
+/* ---------- router ---------- */
+function route(){
+  const h = location.hash.replace(/^#/,''); window.scrollTo(0,0);
+  if(h.startsWith('q=')) return play(h.slice(2));
+  if(h.startsWith('r=')) return result(h.slice(2));
+  if(h==='/create') return create();
+  if(h==='/share') return shareView();
+  home();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
-/* Short share link: https://is.gd/quizme -> https://lydiard65-sys.github.io/q/ (same quiz also at /quiz/names/) */
-const SHARE_URL = 'https://is.gd/quizme';
+/* Branded link: https://lydiard65-sys.github.io/qyz4u/ (same quiz also at /q/ and /quiz/names/) */
+const SHARE_URL = 'https://lydiard65-sys.github.io/qyz4u/';
 "use strict";
 /* Quiz Me ♥ (names edition)
    Pairing: both people type their own name + partner's name. The two names (trimmed, case-insensitive, sorted)
@@ -120,12 +120,12 @@ function bindStory(){ $app.querySelectorAll('[data-story]').forEach(b=>b.onclick
 /* ---------------- views ---------------- */
 let VIEW = {}, V = {};
 const go = h => { if(location.hash===h) route(); else location.hash = h; };
-function head(){ return `<div class="top"><h1>Quiz Me ♥</h1><span class="sync" id="sync"></span></div>`; }
+function head(){ return `<div class="top"><h1>QYZ4U ♥</h1><span class="sync" id="sync"></span></div>`; }
 
 function pairView(){
   VIEW = {};
   const g = (P||{});
-  $app.innerHTML = `<div class="center" style="font-size:64px;margin:18px 0 0">💞</div><h1 class="center">Quiz Me ♥</h1><p class="sub center">The couples quiz. Take turns making 10-question quizzes about yourselves and see who knows who best.<br>No links, no logins – just your two names.</p>
+  $app.innerHTML = `<div class="center" style="font-size:64px;margin:18px 0 0">💞</div><h1 class="center">QYZ4U ♥</h1><p class="sub center">The couples quiz. Take turns making 10-question quizzes about yourselves and see who knows who best.<br>No links, no logins – just your two names.</p>
   <div class="card"><label style="margin-top:0">Your name</label><input id="me" value="${esc(g.me||'')}" placeholder="e.g. Jacob" maxlength="24" autocomplete="off">
   <label>Your partner's name</label><input id="other" value="${esc(g.other||'')}" placeholder="e.g. Pami" maxlength="24" autocomplete="off">
   <div class="flag" id="perr"></div>
@@ -267,7 +267,7 @@ function sent(id){
   VIEW = {passive:true};
   const ev = C.ev['qm:q:'+id], acks = (Sync.acks[ev.id]||new Set()).size;
   $app.innerHTML = `${head()}<h1 class="center" style="margin-top:20px">Sent! 💌</h1>
-  <p class="sub center">“${esc(q.title)}” is waiting for ${esc(OT())}. They'll see it as soon as they open Quiz Me – nothing to copy or send.</p>
+  <p class="sub center">“${esc(q.title)}” is waiting for ${esc(OT())}. They'll see it as soon as they open QYZ4U – nothing to copy or send.</p>
   <p class="flag center" id="saved">${acks?`✓ Saved on ${acks} server${acks===1?'':'s'}`:'Saving…'}</p>
   <div class="stack"><button class="ig" id="ig">📸 Share to Instagram story</button><button class="sec" id="hm">Back to scoreboard</button></div>`;
   VIEW.onAck = () => { const n=(Sync.acks[ev.id]||new Set()).size, el=$('saved'); if(el && n) el.textContent=`✓ Saved on ${n} server${n===1?'':'s'}`; };
@@ -336,7 +336,7 @@ async function storyImage(o){
   const g = x.createLinearGradient(0,0,1080,1920); g.addColorStop(0,'#1b1033'); g.addColorStop(.55,'#4a1d6e'); g.addColorStop(1,'#ff5fa2'); x.fillStyle=g; x.fillRect(0,0,1080,1920);
   [[140,260,70,'#ff5fa255'],[930,380,110,'#5fb4ff44'],[880,1640,90,'#ffffff33'],[170,1560,120,'#ff5fa244'],[560,1800,60,'#ffffff22']].forEach(h=>heart(x,...h));
   x.textAlign='center'; x.fillStyle='#fff';
-  x.font=`800 64px ${F}`; x.fillText('Quiz Me', 520, 250); heart(x, 700, 228, 44, '#ff5fa2');
+  x.font=`800 64px ${F}`; x.fillText('QYZ4U', 500, 250); heart(x, 690, 228, 44, '#ff5fa2');
   x.fillStyle='#ffffff24'; x.beginPath(); if(x.roundRect) x.roundRect(90,380,900,1180,60); else x.rect(90,380,900,1180); x.fill(); x.strokeStyle='#ffffff40'; x.lineWidth=3; x.stroke();
   x.fillStyle='#d9cdf7'; x.font=`600 44px ${F}`; x.fillText(o.kind==='score' ? `${o.to} took ${o.by}'s quiz` : `${o.by} made a quiz for ${o.to}`, 540, 500);
   x.fillStyle='#fff'; x.font=`800 76px ${F}`; let y = 640;
@@ -368,7 +368,7 @@ async function storyFor(id){
   const url = SHARE_URL;   // short link, same wherever the quiz is opened
   let can=false; try{ can = !!(navigator.canShare && navigator.canShare({files:[file]})); }catch{}
   if(can){
-    try{ await navigator.share({files:[file], title:'Quiz Me ♥', text}); return; }
+    try{ await navigator.share({files:[file], title:'QYZ4U ♥', text}); return; }
     catch(e){ if(e && e.name==='AbortError') return; }
   }
   fallbackSheet(blob, file.name, text, url);
@@ -382,7 +382,7 @@ function fallbackSheet(blob, name, text, url){
   document.body.appendChild(m);
   m.querySelector('#cl').onclick = () => { m.remove(); URL.revokeObjectURL(u); };
   m.querySelector('#lt').onclick = async () => {
-    if(navigator.share){ try{ await navigator.share({title:'Quiz Me ♥', text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+    if(navigator.share){ try{ await navigator.share({title:'QYZ4U ♥', text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
     try{ await navigator.clipboard.writeText(`${text} ${url}`); toast('Copied – paste it anywhere'); }catch{ prompt('Copy this:', `${text} ${url}`); }
   };
 }

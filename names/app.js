@@ -1,3 +1,5 @@
+/* Short share link: https://is.gd/quizme -> https://lydiard65-sys.github.io/q/ (same quiz also at /quiz/names/) */
+const SHARE_URL = 'https://is.gd/quizme';
 "use strict";
 /* Quiz Me ♥ (names edition)
    Pairing: both people type their own name + partner's name. The two names (trimmed, case-insensitive, sorted)
@@ -363,7 +365,7 @@ async function storyFor(id){
   window.__lastStory = canvas;                        // for testing
   const file = new File([blob], `quizme-${o.kind}-${id}.png`, {type:'image/png'});
   const text = o.kind==='score' ? `${o.to} scored ${o.score} out of ${o.total} on ${o.by}'s quiz “${o.title}” 💘` : `${o.by} made ${o.to} a 10-question quiz: “${o.title}” 💘`;
-  const url = location.href.split('#')[0];
+  const url = SHARE_URL;   // short link, same wherever the quiz is opened
   let can=false; try{ can = !!(navigator.canShare && navigator.canShare({files:[file]})); }catch{}
   if(can){
     try{ await navigator.share({files:[file], title:'Quiz Me ♥', text}); return; }
